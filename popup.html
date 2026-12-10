@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 320px;
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #111;
+      color: #eee;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2 img { width: 20px; height: 20px; }
+    label { font-size: 12px; color: #aaa; display: block; margin-top: 10px; }
+    select, input[type=range] {
+      width: 100%;
+      margin: 4px 0 6px;
+      background: #222;
+      color: #eee;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 6px;
+    }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    button {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 7px;
+      background: #3b82f6;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    button.secondary { background: #333; }
+    button.secondary:hover { background: #444; }
+    button.danger { background: #ef4444; }
+    button.danger:hover { background: #dc2626; }
+    button.success { background: #22c55e; }
+    button.success:hover { background: #16a34a; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0 4px;
+    }
+    .toggle-row span { font-size: 13px; }
+    .switch { position: relative; width: 42px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #333;
+      border-radius: 22px; cursor: pointer; transition: 0.2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 16px; width: 16px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    input:checked + .slider { background: #3b82f6; }
+    input:checked + .slider:before { transform: translateX(20px); }
+    #status {
+      font-size: 12px; color: #888; margin-top: 12px;
+      text-align: center; min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h2><img src="icons/icon32.png"> AuraRead</h2>
+
+  <label>Voice</label>
+  <select id="voice"></select>
+
+  <label>Speed: <span id="rateVal">1.0</span>×</label>
+  <input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1">
+
+  <label>Pitch: <span id="pitchVal">1.0</span></label>
+  <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
+
+  <div class="toggle-row">
+    <span>Dev Read</span>
+    <label class="switch">
+      <input type="checkbox" id="devRead">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="row">
+    <button id="playPause" class="success">▶ Play/Pause</button>
+    <button id="stop" class="danger">■ Stop</button>
+  </div>
+
+  <div class="row">
+    <button id="speakSel">Read Selection</button>
+  </div>
+
+  <div class="row">
+    <button id="speakPage" class="secondary">Read Whole Page</button>
+  </div>
+
+  <div class="row">
+    <button id="openReader" class="secondary">Open Reader Tab</button>
+  </div>
+
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

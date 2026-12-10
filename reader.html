@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AuraRead Reader</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f11;
+      color: #e8e8e8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: #161618;
+      border-bottom: 1px solid #2a2a2e;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .controls { display: flex; gap: 8px; }
+    button {
+      background: #2a2a2e;
+      color: #eee;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button:hover { background: #3a3a40; }
+    button.primary { background: #3b82f6; }
+    button.primary:hover { background: #2563eb; }
+    button.danger { background: #ef4444; }
+    button.danger:hover { background: #dc2626; }
+
+    main {
+      flex: 1;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+      line-height: 1.7;
+      font-size: 18px;
+    }
+    .block {
+      padding: 10px 14px;
+      margin: 0 0 0.9em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .block:hover { background: rgba(255,255,255,0.04); }
+    .block.current {
+      background: rgba(59, 130, 246, 0.22);
+      outline: 1px solid rgba(59, 130, 246, 0.5);
+    }
+    .block.past { opacity: 0.45; }
+
+    footer {
+      padding: 12px 20px;
+      background: #161618;
+      border-top: 1px solid #2a2a2e;
+      font-size: 13px;
+      color: #888;
+      display: flex;
+      justify-content: space-between;
+      position: sticky;
+      bottom: 0;
+    }
+    .empty {
+      text-align: center;
+      color: #666;
+      margin-top: 80px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AuraRead Reader</h1>
+    <div class="controls">
+      <button id="playPause" class="primary">▶ Play / Pause</button>
+      <button id="stop" class="danger">■ Stop</button>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="empty">Start reading something from the extension popup.<br>This tab will show the text and follow along.</div>
+  </main>
+
+  <footer>
+    <span id="progress">Ready</span>
+    <span>Click any paragraph to jump to it</span>
+  </footer>
+
+  <script src="reader.js"></script>
+</body>
+</html>

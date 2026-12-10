@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "AuraRead - Natural Free TTS",
+  "version": "1.4.0",
+  "description": "Read selected text or whole pages with free system voices. Pitch, speed, Dev mode, and Reader tab.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus",
+    "tts",
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "AuraRead"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "play-pause": {
+      "suggested_key": { "default": "Alt+P" },
+      "description": "Play / Pause"
+    },
+    "stop": {
+      "suggested_key": { "default": "Alt+O" },
+      "description": "Stop"
+    }
+  }
+}
