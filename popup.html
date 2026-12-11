@@ -6,15 +6,14 @@
   <title>AuraRead</title>
   <style>
     :root{color-scheme:dark;--bg:#0b0d12;--panel:#121722;--panel2:#171e2b;--line:#252e3d;--text:#edf2fa;--muted:#8793a7;--accent:#8b7cff;--accent2:#6e5df2;--green:#39c98a;--red:#f47783}
-    *{box-sizing:border-box}body{width:360px;margin:0;padding:17px;background:radial-gradient(ellipse at 85% -15%,#28224f 0,transparent 45%),var(--bg);color:var(--text);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-    button,select,input{font:inherit}button{border:0;cursor:pointer;color:inherit;transition:background .16s,border-color .16s,transform .16s}button:active{transform:scale(.98)}
-    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;border-radius:10px}.brand-name{font-size:17px;font-weight:750;letter-spacing:-.4px}.brand-sub{font-size:10px;color:var(--muted);margin-top:1px}.platform{font-size:10px;color:#b9b1ff;background:#211e3c;border:1px solid #393264;padding:5px 8px;border-radius:99px}
-    .card{background:linear-gradient(145deg,rgba(23,30,43,.96),rgba(17,22,32,.96));border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px;box-shadow:0 8px 24px #0002}.section-title{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:#9aa6ba;font-weight:700;margin:0 0 10px}.field-label{display:flex;justify-content:space-between;align-items:center;color:#c5cede;font-size:12px;margin:11px 0 6px}.field-label output{color:#c0b9ff;font-variant-numeric:tabular-nums}
-    select{width:100%;padding:10px 11px;background:#0d121b;color:var(--text);border:1px solid #303a4b;border-radius:9px;outline:none}select:focus{border-color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
-    .toggle-line{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.toggle-copy strong{display:block;font-size:12px;font-weight:600}.toggle-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.switch{position:relative;width:38px;height:21px;flex:none}.switch input{opacity:0;width:0;height:0}.track{position:absolute;inset:0;border-radius:20px;background:#394354;cursor:pointer;transition:.2s}.track:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch input:checked+.track{background:var(--accent2)}.switch input:checked+.track:before{transform:translateX(17px)}
-    .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 9px;border-radius:10px;background:#252e3d;border:1px solid #354155;font-weight:650;font-size:12px}.btn:hover{background:#303b4e}.btn.primary{background:linear-gradient(135deg,#8274ff,#6654e8);border-color:#887bff;color:white}.btn.primary:hover{background:linear-gradient(135deg,#958aff,#7565fa)}.btn.stop{color:#ffabb2}.btn.wide{grid-column:1/-1}.btn svg{width:15px;height:15px;flex:none}
-    #status{min-height:17px;margin:10px 2px 0;text-align:center;color:#9ba8bc;font-size:11px}.status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
-    .footer{display:flex;justify-content:center;align-items:center;gap:7px;margin:14px 0 0;color:#697589;font-size:9px;letter-spacing:.1px}.footer a{display:inline-flex;align-items:center;gap:3px;color:#9ba7bb;text-decoration:none}.footer a:hover{color:#c7c0ff}.footer svg{width:10px;height:10px}.sep{color:#465064}
+    *{box-sizing:border-box}body{width:390px;max-height: min(790px,100vh);overflow-y:auto;margin:0;padding:16px;background:radial-gradient(ellipse at 85% -15%,#28224f 0,transparent 45%),var(--bg);color:var(--text);font:13px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,select,input,textarea{font:inherit}button{border:0;cursor:pointer;color:inherit;transition:background .16s,border-color .16s,transform .16s}button:active{transform:scale(.985)}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:35px;height:35px;border-radius:10px}.brand-name{font-size:17px;font-weight:750;letter-spacing:-.4px}.brand-sub{font-size:10px;color:var(--muted);margin-top:1px}.platform{font-size:10px;color:#b9b1ff;background:#211e3c;border:1px solid #393264;padding:5px 8px;border-radius:99px}
+    .card{background:linear-gradient(145deg,rgba(23,30,43,.96),rgba(17,22,32,.96));border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;box-shadow:0 8px 24px #0002}.section-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#9aa6ba;font-weight:750;margin:0 0 10px}.field-label{display:flex;justify-content:space-between;align-items:center;color:#c5cede;font-size:12px;margin:10px 0 5px}.field-label output{color:#c0b9ff;font-variant-numeric:tabular-nums}
+    select,textarea{width:100%;padding:9px 10px;background:#0d121b;color:var(--text);border:1px solid #303a4b;border-radius:9px;outline:none}select:focus,textarea:focus{border-color:var(--accent)}input[type=range]{width:100%;accent-color:var(--accent);margin:1px 0 0}
+    .toggle-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:11px}.toggle-copy{min-width:0}.toggle-copy strong{display:block;font-size:12px;font-weight:650}.toggle-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.switch{position:relative;width:38px;height:21px;flex:none}.switch input{opacity:0;width:0;height:0}.track{position:absolute;inset:0;border-radius:20px;background:#394354;cursor:pointer;transition:.2s}.track:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch input:checked+.track{background:var(--accent2)}.switch input:checked+.track:before{transform:translateX(17px)}
+    .controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border-radius:9px;background:#252e3d;border:1px solid #354155;font-weight:650;font-size:11px}.btn:hover{background:#303b4e}.btn.primary{background:linear-gradient(135deg,#8274ff,#6654e8);border-color:#887bff;color:white}.btn.primary:hover{background:linear-gradient(135deg,#958aff,#7565fa)}.btn.stop{color:#ffabb2}.btn.wide{grid-column:1/-1}.btn svg{width:15px;height:15px;flex:none}
+    .subsection{margin-top:12px;padding-top:11px;border-top:1px solid #2b3545}.subsection[hidden]{display:none}.hint{font-size:10px;color:var(--muted);margin:7px 0 0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:9px}.text-btn{background:none;border:0;padding:0;color:#bdb4ff;text-decoration:underline;text-underline-offset:3px;font-size:10px}.text-btn:hover{color:#fff}.shortcut-grid{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:10px;color:#b4bfd0}.shortcut-grid kbd{font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#e8e2ff;background:#25213e;border:1px solid #3b3564;border-radius:5px;padding:2px 5px;white-space:nowrap}.shortcut-more{margin-top:10px}.status{min-height:17px;margin:8px 2px 0;text-align:center;color:#9ba8bc;font-size:10px}.status.good{color:#75dcae}.footer{display:flex;justify-content:center;align-items:center;gap:7px;margin:11px 0 0;color:#697589;font-size:9px}.footer a{display:inline-flex;align-items:center;gap:3px;color:#9ba7bb;text-decoration:none}.footer a:hover{color:#c7c0ff}.sep{color:#465064}.preview-label{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.preview-label label{font-size:11px;color:#c5cede}.preview-label button{margin-left:8px}
   </style>
 </head>
 <body>
@@ -30,35 +29,93 @@
     <input type="range" id="rate" min="0.5" max="2.5" step="0.1" value="1">
     <div class="field-label"><label for="pitch">Pitch</label><output id="pitchVal">1.0</output></div>
     <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
-    <div class="toggle-line">
-      <div class="toggle-copy"><strong>Developer reading</strong><small>Speak common code symbols clearly</small></div>
+    <div class="field-label"><label for="volume">Volume</label><output id="volumeVal">100%</output></div>
+    <input type="range" id="volume" min="0" max="1" step="0.05" value="1">
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Reading</h2>
+    <div class="controls">
+      <button id="playPause" class="btn primary" type="button">▶ <span>Play / Pause</span></button>
+      <button id="stop" class="btn stop" type="button">■ <span>Stop</span></button>
+      <button id="speakSel" class="btn wide" type="button">Read selected text</button>
+      <button id="speakPage" class="btn" type="button">Read whole page</button>
+      <button id="toggleReader" class="btn" type="button">Open / close Reader</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">Ready when you are.</div>
+  </section>
+
+  <section class="card">
+    <h2 class="section-title">Developer Reading</h2>
+    <div class="toggle-line" style="margin-top:0">
+      <div class="toggle-copy"><strong>Enable Developer Reading</strong><small>Pronounce programming terms and code symbols.</small></div>
       <label class="switch"><input type="checkbox" id="devRead"><span class="track"></span></label>
+    </div>
+    <div id="devSettings" class="subsection" hidden>
+      <label class="field-label" for="codeLanguage">Programming language</label>
+      <select id="codeLanguage">
+        <option value="auto">Auto detect</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="python">Python</option>
+        <option value="json">JSON</option>
+        <option value="sql">SQL</option>
+        <option value="bash">Bash / Shell</option>
+        <option value="rust">Rust</option>
+        <option value="c">C</option>
+        <option value="cpp">C++</option>
+        <option value="csharp">C#</option>
+        <option value="java">Java</option>
+        <option value="go">Go</option>
+        <option value="php">PHP</option>
+        <option value="ruby">Ruby</option>
+        <option value="swift">Swift</option>
+        <option value="kotlin">Kotlin</option>
+      </select>
+
+      <label class="field-label" for="symbolLevel">Symbol pronunciation</label>
+      <select id="symbolLevel">
+        <option value="balanced">Balanced — important code symbols</option>
+        <option value="detailed">Detailed — most punctuation</option>
+        <option value="strict">Strict — pronounce every supported symbol</option>
+      </select>
+      <p class="hint">Strict mode reads punctuation such as parentheses, braces, brackets, quotes, dots, slashes, operators and semicolons aloud.</p>
+
+      <div class="toggle-line">
+        <div class="toggle-copy"><strong>Always announce semicolons</strong><small>Keep ; audible, even in Balanced mode.</small></div>
+        <label class="switch"><input type="checkbox" id="speakSemicolons"><span class="track"></span></label>
+      </div>
+      <div class="toggle-line">
+        <div class="toggle-copy"><strong>Read numbers digit by digit</strong><small>For example, 2026 becomes 2 0 2 6.</small></div>
+        <label class="switch"><input type="checkbox" id="digitByDigit"><span class="track"></span></label>
+      </div>
+      <label class="field-label" for="sqlPronunciation">How should SQL be spoken?</label>
+      <select id="sqlPronunciation">
+        <option value="sequel">Sequel</option>
+        <option value="letters">S - Q - L</option>
+      </select>
+      <div class="preview-label"><label for="previewText">Pronunciation test</label><button id="testPronunciation" class="text-btn" type="button">Speak sample</button></div>
+      <textarea id="previewText" rows="3" spellcheck="false">const message = "Hello";
+console.log(message);</textarea>
+      <p class="hint">The test uses your current Developer Reading settings and selected voice.</p>
     </div>
   </section>
 
   <section class="card">
-    <h2 class="section-title">Playback</h2>
-    <div class="controls">
-      <button id="playPause" class="btn primary" type="button">
-        <svg data-icon="lucide:play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg><span>Play / Pause</span>
-      </button>
-      <button id="stop" class="btn stop" type="button">
-        <svg data-icon="lucide:square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Stop</span>
-      </button>
-      <button id="speakSel" class="btn wide" type="button">
-        <svg data-icon="lucide:align-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h7M4 20h4"/><path d="m17 14 4 3-4 3z"/></svg><span>Read selection</span>
-      </button>
-      <button id="speakPage" class="btn" type="button">
-        <svg data-icon="lucide:file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span>Whole page</span>
-      </button>
-      <button id="openReader" class="btn" type="button">
-        <svg data-icon="lucide:book-open-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg><span>Reader tab</span>
-      </button>
+    <h2 class="section-title">Keyboard shortcuts</h2>
+    <div class="shortcut-grid">
+      <span>Play / pause, or read selection</span><kbd>Alt + P</kbd>
+      <span>Stop reading</span><kbd>Alt + S</kbd>
+      <span>Read current webpage</span><kbd>Alt + R</kbd>
+      <span>Toggle Reader tab</span><kbd>Alt + Shift + R</kbd>
     </div>
-    <div id="status" role="status" aria-live="polite">Ready when you are.</div>
+    <p class="hint">AuraRead includes more assignable commands for navigation, speed, volume and Developer Reading.</p>
+    <div class="shortcut-more"><button id="manageShortcuts" class="text-btn" type="button">Manage all AuraRead shortcuts ↗</button></div>
   </section>
 
-  <footer class="footer"><span>v0.8.1</span><span class="sep">·</span><span>Mostly made by</span><a href="https://github.com/its-me-kyro" target="_blank" rel="noopener noreferrer" aria-label="Its Me Kyro on GitHub"><svg data-icon="simple-icons:github" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.05c-3.1.68-3.75-1.32-3.75-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.6 10.6 0 0 1 5.57 0c2.12-1.44 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.24-5.1 5.52.4.34.76 1.02.76 2.06V22c0 .29.2.63.77.52A11.1 11.1 0 0 0 12 .9Z"/></svg>@its-me-kyro</a></footer>
+  <footer class="footer"><span>v0.8.2</span><span class="sep">·</span><span>Mostly made by</span><a href="https://github.com/its-me-kyro" target="_blank" rel="noopener noreferrer" aria-label="Its Me Kyro on GitHub"><svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.53v-2.05c-3.1.68-3.75-1.32-3.75-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.71 2.62 1.22 3.26.93.1-.72.39-1.22.71-1.5-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.6 10.6 0 0 1 5.57 0c2.12-1.44 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.24-5.1 5.52.4.34.76 1.02.76 2.06V22c0 .29.2.63.77.52A11.1 11.1 0 0 0 12 .9Z"/></svg>@its-me-kyro</a></footer>
   <script src="popup.js"></script>
 </body>
 </html>

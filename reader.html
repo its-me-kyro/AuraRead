@@ -1,114 +1,43 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AuraRead Reader</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f0f11;
-      color: #e8e8e8;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: #161618;
-      border-bottom: 1px solid #2a2a2e;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .controls { display: flex; gap: 8px; }
-    button {
-      background: #2a2a2e;
-      color: #eee;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    button:hover { background: #3a3a40; }
-    button.primary { background: #3b82f6; }
-    button.primary:hover { background: #2563eb; }
-    button.danger { background: #5a2932; color: #ffd8dc; }
-    button.danger:hover { background: #73323e; }
-    button { display: inline-flex; align-items: center; gap: 8px; }
-    button svg { width: 15px; height: 15px; }
-
-    main {
-      flex: 1;
-      max-width: 780px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 32px 24px 60px;
-      line-height: 1.7;
-      font-size: 18px;
-    }
-    .block {
-      padding: 10px 14px;
-      margin: 0 0 0.9em;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s, opacity 0.15s;
-    }
-    .block:hover { background: rgba(255,255,255,0.04); }
-    .block.current {
-      background: rgba(59, 130, 246, 0.22);
-      outline: 1px solid rgba(59, 130, 246, 0.5);
-    }
-    .block.past { opacity: 0.45; }
-
-    footer {
-      padding: 12px 20px;
-      background: #161618;
-      border-top: 1px solid #2a2a2e;
-      font-size: 13px;
-      color: #888;
-      display: flex;
-      justify-content: space-between;
-      position: sticky;
-      bottom: 0;
-    }
-    .empty {
-      text-align: center;
-      color: #666;
-      margin-top: 80px;
-      font-size: 16px;
-    }
+    :root{color-scheme:dark;--bg:#0b0d12;--panel:#121722;--line:#293244;--text:#edf2fa;--muted:#8c98aa;--accent:#897aff;--accent-soft:#29234b}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -22%,#29234f 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+    header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 22px;background:#10141dec;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+    .brand{display:flex;align-items:center;gap:11px;min-width:170px}.brand img{width:32px;height:32px;border-radius:9px}.brand h1{font-size:15px;line-height:1.2;margin:0;font-weight:750}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}button{border:1px solid #344055;border-radius:8px;background:#222b3a;color:var(--text);padding:8px 11px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}button:hover{background:#303c50}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:#6f5de8;border-color:#8474fa}.primary:hover{background:#8171f3}.danger{color:#ffb4bd;background:#39222a;border-color:#59313e}.icon-button{min-width:34px;padding:8px 9px}
+    main{width:min(850px,100%);margin:0 auto;flex:1;padding:35px 26px 70px}.intro{color:var(--muted);font-size:12px;margin:0 0 23px}.block{white-space:pre-wrap;overflow-wrap:anywhere;padding:11px 15px;margin:0 0 10px;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}.block:hover{background:#171e2a}.block.current{background:#211d3c;border-color:#6255b6;box-shadow:0 0 0 1px #6255b633}.block.past{opacity:.43}.empty{margin:95px auto;text-align:center;color:var(--muted);max-width:430px}.empty strong{display:block;color:#d5d9e4;font-size:17px;margin-bottom:9px}.empty p{font-size:12px}
+    footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 20px;background:#10141dec;border-top:1px solid var(--line);backdrop-filter:blur(14px);color:var(--muted);font-size:11px}.progress{font-variant-numeric:tabular-nums;color:#c9c3ff}.kbd{font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#b8c1d0}
+    @media(max-width:700px){header{align-items:flex-start;flex-direction:column}.toolbar{justify-content:flex-start}.brand{min-width:0}main{padding:24px 14px 60px}footer{align-items:flex-start;flex-direction:column}}
   </style>
 </head>
 <body>
   <header>
-    <h1>AuraRead Reader</h1>
-    <div class="controls">
-      <button id="playPause" class="primary"><svg data-icon="lucide:play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg><span>Play / Pause</span></button>
-      <button id="stop" class="danger"><svg data-icon="lucide:square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Stop</span></button>
+    <div class="brand"><img src="icons/icon32.png" alt=""><div><h1>AuraRead Reader</h1><small id="readerStatus">Ready to read</small></div></div>
+    <div class="toolbar" aria-label="Reader controls">
+      <button id="previous" class="icon-button" type="button" title="Previous sentence (Left Arrow)" aria-label="Previous sentence">←</button>
+      <button id="playPause" class="primary" type="button">▶ Play / Resume</button>
+      <button id="next" class="icon-button" type="button" title="Next sentence (Right Arrow)" aria-label="Next sentence">→</button>
+      <button id="repeat" type="button" title="Repeat sentence">Repeat</button>
+      <button id="speedDown" class="icon-button" type="button" title="Decrease speed">−</button>
+      <button id="speedUp" class="icon-button" type="button" title="Increase speed">+</button>
+      <button id="stop" class="danger" type="button">Stop</button>
+      <button id="close" type="button" title="Close Reader (Escape)">Close</button>
     </div>
   </header>
 
-  <main id="content">
-    <div class="empty">Start reading something from the extension popup.<br>This tab will show the text and follow along.</div>
+  <main id="content" aria-live="off">
+    <div class="empty"><strong>Your reading space is ready.</strong><p>Start reading a selection or webpage from AuraRead. Your text will appear here, with the current sentence highlighted.</p></div>
   </main>
 
   <footer>
-    <span id="progress">Ready</span>
-    <span>Click any paragraph to jump to it</span>
+    <span id="progress" class="progress">Ready</span>
+    <span>Click a paragraph to jump to it · <span class="kbd">Space</span> play/pause · <span class="kbd">←</span>/<span class="kbd">→</span> navigate · <span class="kbd">Home</span>/<span class="kbd">End</span> jump · <span class="kbd">Esc</span> close</span>
   </footer>
-
   <script src="reader.js"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AuraRead - Natural Free TTS",
-  "version": "0.8.1",
-  "description": "Cross-platform text-to-speech for web pages with quick keyboard controls.",
+  "version": "0.8.2",
+  "description": "A customizable, keyboard-first reader with developer-aware symbol pronunciation.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -35,13 +35,67 @@
       "suggested_key": {
         "default": "Alt+P"
       },
-      "description": "Play / Pause"
+      "description": "Play or pause; when idle, read selected text"
     },
     "stop": {
       "suggested_key": {
         "default": "Alt+S"
       },
-      "description": "Stop"
+      "description": "Stop reading"
+    },
+    "read-page": {
+      "suggested_key": {
+        "default": "Alt+R"
+      },
+      "description": "Read the current webpage without opening the popup"
+    },
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Open or close the AuraRead Reader tab"
+    },
+    "pause": {
+      "description": "Pause speech"
+    },
+    "resume": {
+      "description": "Resume speech"
+    },
+    "read-selection": {
+      "description": "Read selected text"
+    },
+    "open-reader": {
+      "description": "Open the AuraRead Reader tab"
+    },
+    "close-reader": {
+      "description": "Close the AuraRead Reader tab"
+    },
+    "next-sentence": {
+      "description": "Skip to the next sentence"
+    },
+    "previous-sentence": {
+      "description": "Go to the previous sentence"
+    },
+    "repeat-sentence": {
+      "description": "Repeat the current sentence"
+    },
+    "speed-up": {
+      "description": "Increase speech speed"
+    },
+    "speed-down": {
+      "description": "Decrease speech speed"
+    },
+    "volume-up": {
+      "description": "Increase speech volume"
+    },
+    "volume-down": {
+      "description": "Decrease speech volume"
+    },
+    "toggle-dev-read": {
+      "description": "Toggle Developer Reading"
+    },
+    "toggle-symbol-detail": {
+      "description": "Cycle Developer Reading symbol detail"
     }
   }
 }

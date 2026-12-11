@@ -1,29 +1,29 @@
-const voiceSelect = document.getElementById("voice");
-const rateEl = document.getElementById("rate");
-const pitchEl = document.getElementById("pitch");
-const rateVal = document.getElementById("rateVal");
-const pitchVal = document.getElementById("pitchVal");
-const status = document.getElementById("status");
-const playPauseBtn = document.getElementById("playPause");
-const devReadEl = document.getElementById("devRead");
-
-const ICONS = {
-  play: '<svg data-icon="lucide:play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>',
-  pause: '<svg data-icon="lucide:pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'
+const DEFAULT_OPTIONS = {
+  voiceName: "",
+  rate: 1,
+  pitch: 1,
+  volume: 1,
+  devRead: false,
+  codeLanguage: "auto",
+  symbolLevel: "balanced",
+  speakSemicolons: true,
+  digitByDigit: false,
+  sqlPronunciation: "sequel"
 };
 
-function setStatus(message, ready = false) {
-  status.innerHTML = `${ready ? '<span class="status-dot"></span>' : ''}${message}`;
-}
+const $ = id => document.getElementById(id);
+const voiceSelect = $("voice");
+const rateEl = $("rate");
+const pitchEl = $("pitch");
+const volumeEl = $("volume");
+const devReadEl = $("devRead");
+const devSettings = $("devSettings");
+const statusEl = $("status");
+const playPauseBtn = $("playPause");
 
-function setPlaybackButton(isPlaying, isPaused) {
-  if (!isPlaying) {
-    playPauseBtn.innerHTML = `${ICONS.play}<span>Play / Pause</span>`;
-    return;
-  }
-  playPauseBtn.innerHTML = isPaused
-    ? `${ICONS.play}<span>Resume</span>`
-    : `${ICONS.pause}<span>Pause</span>`;
+function setStatus(message, good = false) {
+  statusEl.textContent = message;
+  statusEl.classList.toggle("good", good);
 }
 
 function detectPlatform() {
@@ -32,22 +32,75 @@ function detectPlatform() {
   if (/Windows/i.test(ua)) return "Windows";
   if (/Macintosh|Mac OS X/i.test(ua)) return "macOS";
   if (/Android/i.test(ua)) return "Android";
-  return "Your browser";
+  return "Chromium";
 }
 
-document.getElementById("platform").textContent = detectPlatform();
+$("platform").textContent = detectPlatform();
 
-function loadVoices() {
+function updateOutputs() {
+  $("rateVal").textContent = `${Number(rateEl.value).toFixed(1)}×`;
+  $("pitchVal").textContent = Number(pitchEl.value).toFixed(1);
+  $("volumeVal").textContent = `${Math.round(Number(volumeEl.value) * 100)}%`;
+}
+
+function getOptions() {
+  return {
+    voiceName: voiceSelect.value,
+    rate: Number(rateEl.value),
+    pitch: Number(pitchEl.value),
+    volume: Number(volumeEl.value),
+    devRead: devReadEl.checked,
+    codeLanguage: $("codeLanguage").value,
+    symbolLevel: $("symbolLevel").value,
+    speakSemicolons: $("speakSemicolons").checked,
+    digitByDigit: $("digitByDigit").checked,
+    sqlPronunciation: $("sqlPronunciation").value
+  };
+}
+
+let saveTimer = null;
+let pendingOptions = null;
+
+function saveOptions(immediate = false) {
+  pendingOptions = getOptions();
+  updateOutputs();
+  devSettings.hidden = !pendingOptions.devRead;
+  if (saveTimer) clearTimeout(saveTimer);
+  if (immediate) {
+    persistOptions();
+  } else {
+    saveTimer = setTimeout(persistOptions, 300);
+  }
+}
+
+function persistOptions() {
+  if (!pendingOptions) return;
+  const options = pendingOptions;
+  pendingOptions = null;
+  saveTimer = null;
+  chrome.storage.sync.set(options, () => {
+    if (chrome.runtime.lastError) {
+      setStatus("Could not save settings. Check browser storage permissions.");
+      return;
+    }
+    chrome.runtime.sendMessage({ action: "setOptions", options }, () => {
+      if (chrome.runtime.lastError) setStatus("Settings saved in browser storage.", true);
+    });
+  });
+}
+
+function loadVoices(savedVoice = voiceSelect.value) {
   chrome.tts.getVoices((voices = []) => {
-    const savedVoice = voiceSelect.dataset.savedVoice || "";
+    const keepVoice = savedVoice || "";
     voiceSelect.replaceChildren();
+    const automatic = document.createElement("option");
+    automatic.value = "";
+    automatic.textContent = "Automatic (browser default)";
+    voiceSelect.append(automatic);
 
     if (!voices.length) {
-      const option = document.createElement("option");
-      option.value = "";
-      option.textContent = "No browser voices found";
-      voiceSelect.append(option);
-      setStatus("No speech voices are available in this browser. Check your browser's speech settings.");
+      voiceSelect.value = "";
+      setStatus("No browser speech voices were found. Check your system speech settings.");
       return;
     }
 
@@ -56,134 +109,132 @@ function loadVoices() {
       return (a.lang || "").localeCompare(b.lang || "") || (a.voiceName || "").localeCompare(b.voiceName || "");
     });
 
-    const automatic = document.createElement("option");
-    automatic.value = "";
-    automatic.textContent = "Automatic (browser default)";
-    voiceSelect.append(automatic);
-
-    voices.forEach(voice => {
+    for (const voice of voices) {
       const option = document.createElement("option");
       option.value = voice.voiceName;
-      const source = voice.remote ? " · online" : " · local";
-      option.textContent = `${voice.voiceName} (${voice.lang || "unknown"}${source})`;
+      const source = voice.remote ? "online" : "local";
+      option.textContent = `${voice.voiceName} (${voice.lang || "unknown"}, ${source})`;
       voiceSelect.append(option);
-    });
-
-    voiceSelect.value = savedVoice;
-    if (!voiceSelect.value) voiceSelect.value = "";
-    if (voices.length) setStatus(`${voices.length} browser voice${voices.length === 1 ? "" : "s"} available.`, true);
+    }
+    voiceSelect.value = keepVoice;
+    if (keepVoice && voiceSelect.value !== keepVoice) voiceSelect.value = "";
   });
 }
 
-chrome.storage.sync.get({ voiceName: "", rate: 1, pitch: 1, devRead: false }, data => {
-  voiceSelect.dataset.savedVoice = data.voiceName || "";
-  rateEl.value = data.rate;
-  pitchEl.value = data.pitch;
-  rateVal.textContent = `${Number(data.rate).toFixed(1)}×`;
-  pitchVal.textContent = Number(data.pitch).toFixed(1);
-  devReadEl.checked = !!data.devRead;
-  loadVoices();
-});
-
-// Some browsers populate voices asynchronously after the first request.
-if (chrome.tts.onVoicesChanged) chrome.tts.onVoicesChanged.addListener(loadVoices);
-
-rateEl.addEventListener("input", () => {
-  rateVal.textContent = `${Number(rateEl.value).toFixed(1)}×`;
-  saveOptions();
-});
-pitchEl.addEventListener("input", () => {
-  pitchVal.textContent = Number(pitchEl.value).toFixed(1);
-  saveOptions();
-});
-voiceSelect.addEventListener("change", saveOptions);
-devReadEl.addEventListener("change", saveOptions);
-
-function getOptions() {
-  return {
-    voiceName: voiceSelect.value,
-    rate: Number(rateEl.value),
-    pitch: Number(pitchEl.value),
-    devRead: devReadEl.checked
-  };
-}
-
-function saveOptions() {
-  const options = getOptions();
-  chrome.storage.sync.set(options);
-  chrome.runtime.sendMessage({ action: "setOptions", options });
-}
-
-async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
-}
-
-document.getElementById("speakSel").addEventListener("click", async () => {
+async function loadSettings() {
   try {
-    const tab = await getActiveTab();
-    if (!tab?.id) return setStatus("This page cannot be read by the extension.");
+    const data = await chrome.storage.sync.get(DEFAULT_OPTIONS);
+    voiceSelect.dataset.savedVoice = data.voiceName || "";
+    rateEl.value = data.rate;
+    pitchEl.value = data.pitch;
+    volumeEl.value = data.volume;
+    devReadEl.checked = !!data.devRead;
+    $("codeLanguage").value = data.codeLanguage || "auto";
+    $("symbolLevel").value = data.symbolLevel || "balanced";
+    $("speakSemicolons").checked = data.speakSemicolons !== false;
+    $("digitByDigit").checked = !!data.digitByDigit;
+    $("sqlPronunciation").value = data.sqlPronunciation || "sequel";
+    devSettings.hidden = !devReadEl.checked;
+    updateOutputs();
+    loadVoices(data.voiceName || "");
+  } catch (error) {
+    setStatus(error?.message || "Could not load your settings.");
+  }
+}
+
+function sendMessage(message, callback) {
+  chrome.runtime.sendMessage(message, response => {
+    if (chrome.runtime.lastError) {
+      setStatus("AuraRead could not complete that action.");
+      return;
+    }
+    callback?.(response || {});
+  });
+}
+
+function updatePlaybackButton(isPlaying, isPaused) {
+  const label = playPauseBtn.querySelector("span");
+  if (!label) return;
+  label.textContent = !isPlaying ? "Play / Pause" : isPaused ? "Resume" : "Pause";
+  playPauseBtn.firstChild.textContent = !isPlaying || isPaused ? "▶ " : "Ⅱ ";
+}
+
+rateEl.addEventListener("input", () => saveOptions(false));
+pitchEl.addEventListener("input", () => saveOptions(false));
+volumeEl.addEventListener("input", () => saveOptions(false));
+for (const slider of [rateEl, pitchEl, volumeEl]) slider.addEventListener("change", () => saveOptions(true));
+voiceSelect.addEventListener("change", () => saveOptions(true));
+devReadEl.addEventListener("change", () => saveOptions(true));
+$("codeLanguage").addEventListener("change", () => saveOptions(true));
+$("symbolLevel").addEventListener("change", () => saveOptions(true));
+$("speakSemicolons").addEventListener("change", () => saveOptions(true));
+$("digitByDigit").addEventListener("change", () => saveOptions(true));
+$("sqlPronunciation").addEventListener("change", () => saveOptions(true));
+
+$("speakSel").addEventListener("click", async () => {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return setStatus("This page cannot be accessed.");
     chrome.runtime.sendMessage({ action: "getSelection", tabId: tab.id }, text => {
-      if (chrome.runtime.lastError) return setStatus("Could not access the selected text on this page.");
-      if (!text || !text.trim()) return setStatus("Select some text on the page first.");
-      saveOptions();
-      chrome.runtime.sendMessage({ action: "speak", text, options: getOptions() }, response => {
-        if (chrome.runtime.lastError || !response?.ok) {
-          setPlaybackButton(false, false);
-          setStatus(response?.error || "Speech could not be started. Check your browser's available voices.");
-          return;
-        }
-        setPlaybackButton(true, false);
-        setStatus("Reading your selection…", true);
+      if (chrome.runtime.lastError) return setStatus("This page does not allow text selection access.");
+      if (!text || !text.trim()) return setStatus("Select some text on the webpage first.");
+      sendMessage({ action: "speak", text, options: getOptions() }, response => {
+        if (response.ok) setStatus("Reading your selection…", true);
+        else setStatus(response.error || "Speech could not be started.");
       });
     });
-  } catch (error) {
-    setStatus("Could not read this page.");
+  } catch (_error) {
+    setStatus("Could not read the selected text.");
   }
 });
 
-document.getElementById("speakPage").addEventListener("click", async () => {
-  try {
-    const tab = await getActiveTab();
-    if (!tab?.id) return setStatus("This page cannot be read by the extension.");
-    setStatus("Preparing page text…");
-    saveOptions();
-    chrome.runtime.sendMessage({ action: "readPage", tabId: tab.id, options: getOptions() }, response => {
-      if (chrome.runtime.lastError) return setStatus("Could not access this page.");
-      if (response?.ok) {
-        setPlaybackButton(true, false);
-        setStatus("Reading the page…", true);
-      } else setStatus("No readable page text was found.");
-    });
-  } catch (error) {
-    setStatus("Could not read this page.");
-  }
+$("speakPage").addEventListener("click", () => {
+  setStatus("Preparing the page…");
+  sendMessage({ action: "readActivePage", options: getOptions() }, response => {
+    if (response.ok) setStatus("Reading the current webpage…", true);
+    else setStatus(response.error || "No readable page text was found.");
+  });
 });
 
-document.getElementById("openReader").addEventListener("click", () => {
-  chrome.runtime.sendMessage({ action: "openReaderTab" }, () => {
-    if (chrome.runtime.lastError) return setStatus("Could not open the reader tab.");
-    setStatus("Opening reader tab…", true);
+$("toggleReader").addEventListener("click", () => {
+  sendMessage({ action: "toggleReaderTab" }, response => {
+    setStatus(response.open ? "Reader tab opened." : "Reader tab closed.", true);
   });
 });
 
 playPauseBtn.addEventListener("click", () => {
-  chrome.runtime.sendMessage({ action: "toggle" }, response => {
-    if (chrome.runtime.lastError) return setStatus("Playback control failed.");
-    setPlaybackButton(!!response?.isPlaying, !!response?.isPaused);
-    setStatus(response?.isPaused ? "Paused" : response?.isPlaying ? "Playing" : "Nothing is currently playing.", !!response?.isPlaying);
+  sendMessage({ action: "toggle" }, response => {
+    updatePlaybackButton(!!response.isPlaying, !!response.isPaused);
+    setStatus(response.isPaused ? "Paused." : response.isPlaying ? "Playback active." : "Reading selected text when available…", !!response.isPlaying);
   });
 });
 
-document.getElementById("stop").addEventListener("click", () => {
-  chrome.runtime.sendMessage({ action: "stop" }, () => {
-    setPlaybackButton(false, false);
+$("stop").addEventListener("click", () => {
+  sendMessage({ action: "stop" }, () => {
+    updatePlaybackButton(false, false);
     setStatus("Playback stopped.");
   });
 });
 
-chrome.runtime.sendMessage({ action: "getState" }, response => {
-  if (chrome.runtime.lastError || !response) return;
-  setPlaybackButton(!!response.isPlaying, !!response.isPaused);
-  if (response.isPlaying) setStatus(response.isPaused ? "Paused" : "Playing", true);
+$("testPronunciation").addEventListener("click", () => {
+  const sample = $("previewText").value.trim();
+  if (!sample) return setStatus("Enter some code or text to test first.");
+  sendMessage({ action: "testSpeech", text: sample, options: getOptions() }, response => {
+    if (response.ok) setStatus("Playing pronunciation test…", true);
+    else setStatus(response.error || "Could not play the sample.");
+  });
 });
+
+$("manageShortcuts").addEventListener("click", () => {
+  chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+});
+
+if (chrome.tts.onVoicesChanged) chrome.tts.onVoicesChanged.addListener(() => loadVoices(voiceSelect.value));
+
+sendMessage({ action: "getState" }, response => {
+  updatePlaybackButton(!!response.isPlaying, !!response.isPaused);
+  if (response.isPlaying) setStatus(response.isPaused ? "Paused." : "AuraRead is reading." , true);
+  else if (response.lastError) setStatus(response.lastError);
+});
+
+loadSettings();

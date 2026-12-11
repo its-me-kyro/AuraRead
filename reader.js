@@ -1,74 +1,117 @@
 const content = document.getElementById("content");
 const progress = document.getElementById("progress");
 const playPauseBtn = document.getElementById("playPause");
-const stopBtn = document.getElementById("stop");
-
+const readerStatus = document.getElementById("readerStatus");
 let currentIndex = -1;
-const PLAY_ICON = '<svg data-icon="lucide:play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>';
-const PAUSE_ICON = '<svg data-icon="lucide:pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+let totalSentences = 0;
+let currentReadingId = null;
 
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.action === "update") {
-    if (msg.sentences && msg.sentences.length) {
-      render(msg.sentences, msg.index || 0);
+chrome.runtime.onMessage.addListener(message => {
+  if (message.action !== "update") return;
+  if (Array.isArray(message.sentences) && message.sentences.length) {
+    if (currentReadingId !== message.readingId || totalSentences !== message.sentences.length || !content.querySelector(".block")) {
+      currentReadingId = message.readingId;
+      render(message.sentences, message.index || 0);
     }
-    currentIndex = msg.index ?? currentIndex;
-
-    if (msg.isPlaying) {
-      playPauseBtn.innerHTML = msg.isPaused ? `${PLAY_ICON}<span>Resume</span>` : `${PAUSE_ICON}<span>Pause</span>`;
-      highlight(currentIndex);
-    } else {
-      playPauseBtn.innerHTML = `${PLAY_ICON}<span>Play / Pause</span>`;
-      if (msg.index === 0) highlight(-1);
-    }
+    totalSentences = message.sentences.length;
   }
+  currentIndex = message.index ?? currentIndex;
+  updateControls(!!message.isPlaying, !!message.isPaused, message.lastError || "");
+  highlight(message.isPlaying ? currentIndex : -1);
+  if (message.options?.rate) readerStatus.textContent = `Speed ${Number(message.options.rate).toFixed(1)}×`;
 });
 
 function render(sentences, activeIndex) {
-  content.innerHTML = "";
-  sentences.forEach((s, i) => {
-    const div = document.createElement("div");
-    div.className = "block";
-    div.textContent = s;
-    div.dataset.index = i;
-    div.onclick = () => {
-      chrome.runtime.sendMessage({ action: "seekTo", index: i });
-    };
-    content.appendChild(div);
+  content.replaceChildren();
+  sentences.forEach((sentence, index) => {
+    const block = document.createElement("div");
+    block.className = "block";
+    block.textContent = sentence;
+    block.dataset.index = String(index);
+    block.tabIndex = 0;
+    block.setAttribute("role", "button");
+    block.setAttribute("aria-label", `Read from sentence ${index + 1}`);
+    block.addEventListener("click", () => send({ action: "seekTo", index }));
+    block.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        send({ action: "seekTo", index });
+      }
+    });
+    content.appendChild(block);
   });
+  totalSentences = sentences.length;
   highlight(activeIndex);
 }
 
 function highlight(index) {
   const blocks = content.querySelectorAll(".block");
-  blocks.forEach((b, i) => {
-    b.classList.remove("current", "past");
-    if (i < index) b.classList.add("past");
-    if (i === index) {
-      b.classList.add("current");
-      b.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+  blocks.forEach((block, blockIndex) => {
+    block.classList.toggle("past", blockIndex < index);
+    block.classList.toggle("current", blockIndex === index);
+    if (blockIndex === index) block.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  if (index >= 0) {
-    progress.textContent = `Reading ${index + 1} / ${blocks.length}`;
-  } else {
-    progress.textContent = "Stopped";
-  }
+  if (index >= 0 && totalSentences) progress.textContent = `Sentence ${index + 1} of ${totalSentences}`;
+  else if (totalSentences) progress.textContent = `${totalSentences} sentences · Ready`;
+  else progress.textContent = "Ready";
 }
 
-playPauseBtn.onclick = () => {
-  chrome.runtime.sendMessage({ action: "toggle" });
-};
+function updateControls(isPlaying, isPaused, error) {
+  playPauseBtn.textContent = !isPlaying ? "▶ Play / Resume" : isPaused ? "▶ Resume" : "Ⅱ Pause";
+  if (error) readerStatus.textContent = error;
+  else if (isPaused) readerStatus.textContent = "Paused";
+  else if (isPlaying) readerStatus.textContent = "Reading now";
+  else if (totalSentences) readerStatus.textContent = "Reading ready";
+  else readerStatus.textContent = "Ready to read";
+}
 
-stopBtn.onclick = () => {
-  chrome.runtime.sendMessage({ action: "stop" });
-  highlight(-1);
-  progress.textContent = "Stopped";
-};
+function send(message) {
+  chrome.runtime.sendMessage(message, response => {
+    if (chrome.runtime.lastError) readerStatus.textContent = "Could not connect to AuraRead.";
+    else if (response?.error) readerStatus.textContent = response.error;
+  });
+}
 
-// Ask for current state when the page loads
-chrome.runtime.sendMessage({ action: "getState" }, (res) => {
-  if (res && res.total > 0) {
-    // We don't have the sentences here yet — background will send update soon
+document.getElementById("playPause").addEventListener("click", () => send({ action: "toggle" }));
+document.getElementById("stop").addEventListener("click", () => send({ action: "stop" }));
+document.getElementById("previous").addEventListener("click", () => send({ action: "seekTo", index: Math.max(0, currentIndex - 1) }));
+document.getElementById("next").addEventListener("click", () => send({ action: "seekTo", index: currentIndex + 1 }));
+document.getElementById("repeat").addEventListener("click", () => send({ action: "seekTo", index: Math.max(0, currentIndex) }));
+document.getElementById("speedDown").addEventListener("click", () => send({ action: "adjustRate", delta: -0.1 }));
+document.getElementById("speedUp").addEventListener("click", () => send({ action: "adjustRate", delta: 0.1 }));
+document.getElementById("close").addEventListener("click", () => send({ action: "closeReaderTab" }));
+
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches("input,textarea,select,[contenteditable=true]")) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    send({ action: "closeReaderTab" });
+  } else if (event.code === "Space") {
+    event.preventDefault();
+    send({ action: "toggle" });
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    send({ action: "seekTo", index: currentIndex + 1 });
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    send({ action: "seekTo", index: Math.max(0, currentIndex - 1) });
+  } else if (event.key === "Home" && totalSentences) {
+    event.preventDefault();
+    send({ action: "seekTo", index: 0 });
+  } else if (event.key === "End" && totalSentences) {
+    event.preventDefault();
+    send({ action: "seekTo", index: totalSentences - 1 });
+  }
+});
+
+chrome.runtime.sendMessage({ action: "getState" }, response => {
+  if (chrome.runtime.lastError || !response) return;
+  if (Array.isArray(response.sentences) && response.sentences.length) {
+    currentReadingId = response.readingId;
+    const index = response.index ?? response.currentIndex ?? 0;
+    currentIndex = index;
+    render(response.sentences, index);
+    updateControls(!!response.isPlaying, !!response.isPaused, response.lastError || "");
+    highlight(response.isPlaying ? index : -1);
   }
 });
