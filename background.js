@@ -9,7 +9,8 @@ let state = {
     voiceName: "",
     devRead: false
   },
-  readerTabId: null
+  readerTabId: null,
+  sessionId: 0
 };
 
 // Pronunciations
@@ -48,29 +49,68 @@ const DEV_SYMBOLS = {
 };
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({
-    id: "auraread-selection",
-    title: "Read with AuraRead",
-    contexts: ["selection"]
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({
+      id: "auraread-selection",
+      title: "Read with AuraRead",
+      contexts: ["selection"]
+    });
   });
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus.onClicked.addListener((info) => {
   if (info.menuItemId === "auraread-selection" && info.selectionText) {
-    // Just speak — do NOT auto open reader
-    startReading(info.selectionText, null);
+    // Start the selected text directly; no popup interaction is required.
+    startReading(info.selectionText).catch(handleStartupError);
   }
 });
 
-chrome.commands.onCommand.addListener((cmd) => {
-  if (cmd === "play-pause") togglePlayPause();
-  else if (cmd === "stop") stopReading();
+chrome.commands.onCommand.addListener(async (cmd) => {
+  if (cmd === "play-pause") {
+    if (state.isPlaying) {
+      togglePlayPause();
+    } else {
+      await readActiveSelection();
+    }
+  } else if (cmd === "stop") {
+    stopReading();
+  }
 });
+
+async function readActiveSelection() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (!tab?.id) return;
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => window.getSelection()?.toString() || ""
+    });
+    const selectedText = results?.[0]?.result?.trim();
+    if (selectedText) {
+      await startReading(selectedText);
+    }
+  } catch (error) {
+    console.warn("AuraRead could not read the active selection:", error);
+  }
+}
+
+function handleStartupError(error) {
+  console.error("AuraRead playback could not start:", error);
+  state.isPlaying = false;
+  state.isPaused = false;
+  state.lastError = error?.message || "Speech could not be started.";
+  notifyReader();
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.action === "speak") {
-    startReading(msg.text, null, msg.options);
-    sendResponse({ ok: true });
+    startReading(msg.text, null, msg.options)
+      .then(ok => sendResponse({ ok: !!ok, isPlaying: state.isPlaying }))
+      .catch(error => {
+        handleStartupError(error);
+        sendResponse({ ok: false, error: error?.message || "Speech could not be started." });
+      });
+    return true;
   }
   else if (msg.action === "stop") {
     stopReading();
@@ -86,7 +126,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       isPaused: state.isPaused,
       currentIndex: state.currentIndex,
       total: state.sentences.length,
-      options: state.options
+      options: state.options,
+      lastError: state.lastError || ""
     });
   }
   else if (msg.action === "getVoices") {
@@ -97,7 +138,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     chrome.scripting.executeScript({
       target: { tabId: msg.tabId },
       func: () => window.getSelection().toString()
-    }).then(r => sendResponse(r[0]?.result || ""));
+    }).then(r => sendResponse(r[0]?.result || ""))
+      .catch(() => sendResponse(""));
     return true;
   }
   else if (msg.action === "readPage") {
@@ -107,12 +149,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }).then(r => {
       const text = r[0]?.result || "";
       if (text.trim()) {
-        startReading(text, null, msg.options);
-        sendResponse({ ok: true });
+        startReading(text, null, msg.options)
+          .then(ok => sendResponse({ ok: !!ok }))
+          .catch(error => {
+            handleStartupError(error);
+            sendResponse({ ok: false, error: error?.message || "Speech could not be started." });
+          });
       } else {
         sendResponse({ ok: false });
       }
-    });
+    }).catch(() => sendResponse({ ok: false, error: "Could not access this page." }));
     return true;
   }
   else if (msg.action === "openReaderTab") {
@@ -124,8 +170,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       state.currentIndex = msg.index;
       state.isPaused = false;
       state.isPlaying = true;
+      state.sessionId++;
       chrome.tts.stop();
-      speakNext();
+      speakNext(state.sessionId);
     }
     sendResponse({ ok: true });
   }
@@ -202,8 +249,18 @@ function splitSentences(text) {
   return out.length ? out : [text];
 }
 
-async function startReading(text, tabId, options = {}) {
-  // Load latest settings
+async function startReading(text, tabId = null, options = {}) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return false;
+
+  // Invalidate any previous utterance immediately. The request token prevents
+  // a slower settings/voice lookup from overwriting a newer reading request.
+  const requestId = ++state.sessionId;
+  chrome.tts.stop();
+  state.isPlaying = false;
+  state.isPaused = false;
+  state.lastError = "";
+
   const stored = await chrome.storage.sync.get({
     voiceName: "",
     rate: 1.0,
@@ -211,32 +268,53 @@ async function startReading(text, tabId, options = {}) {
     volume: 1.0,
     devRead: false
   });
+  if (requestId !== state.sessionId) return false;
 
   state.options = {
-    voiceName: options.voiceName || stored.voiceName || undefined,
+    voiceName: options.voiceName || stored.voiceName || "",
     rate: Number(options.rate ?? stored.rate) || 1.0,
     pitch: Number(options.pitch ?? stored.pitch) || 1.0,
     volume: Number(options.volume ?? stored.volume) || 1.0,
     devRead: !!(options.devRead ?? stored.devRead)
   };
 
-  // Persist
-  chrome.storage.sync.set(state.options);
+  await chrome.storage.sync.set(state.options);
+  if (requestId !== state.sessionId) return false;
 
-  const prepared = applyPronunciations(text, state.options.devRead);
+  // Wait for Chrome's TTS voice registry to answer before issuing the first
+  // utterance. This avoids the first context-menu request racing voice setup.
+  const voices = await new Promise(resolve => {
+    try {
+      chrome.tts.getVoices(list => resolve(Array.isArray(list) ? list : []));
+    } catch (error) {
+      resolve([]);
+    }
+  });
+  if (requestId !== state.sessionId) return false;
+
+  if (state.options.voiceName && voices.length &&
+      !voices.some(voice => voice.voiceName === state.options.voiceName)) {
+    state.options.voiceName = "";
+  }
+
+  const prepared = applyPronunciations(cleanText, state.options.devRead);
   state.sentences = splitSentences(prepared);
   state.currentIndex = 0;
   state.isPlaying = true;
   state.isPaused = false;
-
-  // Notify reader tab if open
+  state.lastError = "";
   notifyReader();
 
-  speakNext();
+  // Let the browser finish the current event turn and dispatch the TTS request
+  // after storage and voice discovery have completed.
+  await new Promise(resolve => setTimeout(resolve, 0));
+  if (requestId !== state.sessionId) return false;
+  speakNext(requestId);
+  return true;
 }
 
-function speakNext() {
-  if (!state.isPlaying || state.isPaused) return;
+function speakNext(sessionId = state.sessionId) {
+  if (sessionId !== state.sessionId || !state.isPlaying || state.isPaused) return;
   if (state.currentIndex >= state.sentences.length) {
     stopReading();
     return;
@@ -245,19 +323,46 @@ function speakNext() {
   const sentence = state.sentences[state.currentIndex];
   notifyReader();
 
-  chrome.tts.speak(sentence, {
-    voiceName: state.options.voiceName || undefined,
-    rate: state.options.rate,
-    pitch: state.options.pitch,
-    volume: state.options.volume,
-    enqueue: false,
-    onEvent: (e) => {
-      if (e.type === "end" || e.type === "error") {
-        state.currentIndex++;
-        speakNext();
+  try {
+    chrome.tts.speak(sentence, {
+      voiceName: state.options.voiceName || undefined,
+      rate: state.options.rate,
+      pitch: state.options.pitch,
+      volume: state.options.volume,
+      enqueue: false,
+      onEvent: (event) => {
+        if (sessionId !== state.sessionId) return;
+
+        if (event.type === "start") {
+          state.isPlaying = true;
+          state.isPaused = false;
+          state.lastError = "";
+          notifyReader();
+        } else if (event.type === "end") {
+          state.currentIndex++;
+          speakNext(sessionId);
+        } else if (event.type === "error") {
+          state.isPlaying = false;
+          state.isPaused = false;
+          state.lastError = event.errorMessage || "The selected speech voice failed.";
+          notifyReader();
+        } else if (event.type === "interrupted" || event.type === "cancelled") {
+          if (sessionId === state.sessionId) {
+            state.isPlaying = false;
+            state.isPaused = false;
+            notifyReader();
+          }
+        }
       }
+    });
+  } catch (error) {
+    if (sessionId === state.sessionId) {
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.lastError = error?.message || "The browser could not start speech.";
+      notifyReader();
     }
-  });
+  }
 }
 
 function pauseReading() {
@@ -280,6 +385,7 @@ function togglePlayPause() {
   else pauseReading();
 }
 function stopReading() {
+  state.sessionId++;
   chrome.tts.stop();
   state.isPlaying = false;
   state.isPaused = false;

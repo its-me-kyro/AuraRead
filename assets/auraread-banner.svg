@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">AuraRead — Listen to the web, your way</title>
+  <desc id="desc">An animated purple and blue soundwave banner for AuraRead.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101321"/>
+      <stop offset="1" stop-color="#20143c"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset=".5" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="300" rx="28" fill="url(#bg)"/>
+  <circle cx="1020" cy="50" r="180" fill="#7c3aed" opacity=".12"/>
+  <circle cx="110" cy="280" r="210" fill="#0ea5e9" opacity=".10"/>
+  <g fill="none" stroke="url(#wave)" stroke-width="5" stroke-linecap="round" filter="url(#glow)" opacity=".9">
+    <path d="M650 150 Q700 70 750 150 T850 150 T950 150 T1050 150 T1150 150">
+      <animate attributeName="d" dur="5s" repeatCount="indefinite" values="M650 150 Q700 70 750 150 T850 150 T950 150 T1050 150 T1150 150;M650 150 Q700 220 750 150 T850 150 T950 150 T1050 150 T1150 150;M650 150 Q700 70 750 150 T850 150 T950 150 T1050 150 T1150 150"/>
+    </path>
+    <path d="M650 150 Q700 110 750 150 T850 150 T950 150 T1050 150 T1150 150" opacity=".55">
+      <animate attributeName="d" dur="3.8s" repeatCount="indefinite" values="M650 150 Q700 110 750 150 T850 150 T950 150 T1050 150 T1150 150;M650 150 Q700 190 750 150 T850 150 T950 150 T1050 150 T1150 150;M650 150 Q700 110 750 150 T850 150 T950 150 T1050 150 T1150 150"/>
+    </path>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" fill="#f8fafc">
+    <text x="78" y="126" font-size="66" font-weight="750" letter-spacing="-2">AuraRead</text>
+    <text x="82" y="174" font-size="25" fill="#cbd5e1">Listen to the web, your way.</text>
+    <text x="82" y="226" font-size="15" fill="#a5b4fc" letter-spacing="3">TEXT TO SPEECH · MANIFEST V3 · v0.8.1</text>
+  </g>
+</svg>

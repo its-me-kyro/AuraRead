@@ -44,8 +44,10 @@
     button:hover { background: #3a3a40; }
     button.primary { background: #3b82f6; }
     button.primary:hover { background: #2563eb; }
-    button.danger { background: #ef4444; }
-    button.danger:hover { background: #dc2626; }
+    button.danger { background: #5a2932; color: #ffd8dc; }
+    button.danger:hover { background: #73323e; }
+    button { display: inline-flex; align-items: center; gap: 8px; }
+    button svg { width: 15px; height: 15px; }
 
     main {
       flex: 1;
@@ -93,8 +95,8 @@
   <header>
     <h1>AuraRead Reader</h1>
     <div class="controls">
-      <button id="playPause" class="primary">▶ Play / Pause</button>
-      <button id="stop" class="danger">■ Stop</button>
+      <button id="playPause" class="primary"><svg data-icon="lucide:play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg><span>Play / Pause</span></button>
+      <button id="stop" class="danger"><svg data-icon="lucide:square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span>Stop</span></button>
     </div>
   </header>
 

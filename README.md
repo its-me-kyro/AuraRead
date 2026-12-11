@@ -1,126 +1,164 @@
 <p align="center">
-  <img src="icons/icon128.png" alt="AuraRead microphone icon" width="96" />
-</p>
-
-<h1 align="center">AuraRead</h1>
-
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=900&color=3B82F6&center=true&vCenter=true&width=640&lines=Select+text.+Hear+it.;Free+Windows+voices.+No+account.;Chrome%2C+Brave%2C+and+Edge." alt="AuraRead tagline" />
+  <img src="assets/auraread-banner.svg" alt="AuraRead — Listen to the web, your way" width="100%" />
 </p>
 
 <p align="center">
-  Free text-to-speech for the pages you are already reading.<br/>
-  Select a sentence, or listen to a whole page, with the voices already on your PC.
+  <a href="https://github.com/its-me-kyro/AuraRead/archive/refs/heads/main.zip"><strong>⬇ Download AuraRead (ZIP)</strong></a>
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/version-0.8.1-8b7cff?style=for-the-badge" alt="Version 0.8.1" />
+  <img src="https://img.shields.io/badge/Manifest-V3-64748b?style=for-the-badge" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/JavaScript-ES6%2B-f7df1e?style=for-the-badge&logo=javascript&logoColor=111827" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/Chromium-supported-22c55e?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chromium browsers" />
   <img src="https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge" alt="MIT License" />
-  <img src="https://img.shields.io/badge/Manifest-V3-3b82f6?style=for-the-badge" alt="Manifest V3" />
-  <img src="https://img.shields.io/badge/platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows only" />
-  <img src="https://img.shields.io/badge/Chrome-compatible-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome" />
-  <img src="https://img.shields.io/badge/Brave-compatible-FB542B?style=for-the-badge&logo=brave&logoColor=white" alt="Brave" />
-  <img src="https://img.shields.io/badge/Edge-compatible-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="Edge" />
-  <img src="https://img.shields.io/badge/voices-offline%20system%20TTS-111111?style=for-the-badge" alt="Offline system voices" />
-  <img src="https://img.shields.io/badge/PRs-welcome-8b5cf6?style=for-the-badge" alt="PRs welcome" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-early%20build-f59e0b?style=flat-square" alt="Early build" />
-  <img src="https://img.shields.io/badge/version-1.4.0-64748b?style=flat-square" alt="Version 1.4.0" />
+  <a href="https://github.com/its-me-kyro/AuraRead/stargazers"><img src="https://img.shields.io/github/stars/its-me-kyro/AuraRead?style=social" alt="GitHub stars" /></a>
+  <a href="https://github.com/its-me-kyro/AuraRead/issues"><img src="https://img.shields.io/github/issues/its-me-kyro/AuraRead?style=flat-square" alt="GitHub issues" /></a>
+  <a href="https://github.com/its-me-kyro/AuraRead/commits/main"><img src="https://img.shields.io/github/last-commit/its-me-kyro/AuraRead?style=flat-square" alt="Last commit" /></a>
 </p>
 
 ---
 
-## What it is
+## Overview
 
-AuraRead is a small browser extension that reads web text out loud.
+**AuraRead** is a lightweight text-to-speech extension for Chromium-based browsers. It reads selected text and web pages aloud, with voice, speed, pitch, and playback controls.
 
-It uses the voices your browser already has on Windows: Microsoft David, Microsoft Zira, Google voices inside Chrome, and any other local text-to-speech voice Windows exposes. Speech stays on your machine. There is no account, no API key, and no cloud voice bill.
+It uses the speech voices exposed by the browser through the Chromium `chrome.tts` API. It does not require an AuraRead account, an API key, a billing method, or a separately installed speech application.
 
-It is built for people who want to listen instead of stare at a long page, and for anyone who wants a simple reader with speed, pitch, and a separate reader tab.
+> **Voice availability:** AuraRead uses browser-provided voices. Voice quality, language coverage, and availability depend on the browser and operating system. On Linux, AuraRead works when the browser exposes compatible speech voices. This release does not bundle or automatically download Piper or other neural voice models.
 
-**This build is only for Windows.** macOS and Linux are not supported here. The extension talks to Windows system voices through Chromium's text-to-speech API.
+## Features
 
-## Browsers
+- **Read selected text** from the popup or the right-click context menu.
+- **Read whole pages** by extracting the main readable page content.
+- **Keyboard shortcuts** for quick playback control.
+- **Voice selection** from voices exposed by the browser.
+- **Speech rate and pitch** controls, with saved preferences.
+- **Developer reading mode** to make common programming symbols and terms easier to hear.
+- **Reader tab** with sentence highlighting and click-to-seek navigation.
+- **Play, pause, resume, and stop** controls in the popup and reader tab.
+- **Local or online voice labels** where the browser provides that information.
+- **Cross-platform Chromium support** on Windows, Linux, and macOS, subject to available browser voices.
+- **No account or API key** required.
 
-| Browser | Works | How you open extensions |
-|---|---|---|
-| Google Chrome | Yes | `chrome://extensions` |
-| Brave | Yes | `brave://extensions` |
-| Microsoft Edge | Yes | `edge://extensions` |
-| Other Chromium browsers on Windows | Usually | their own `extensions` page |
-| Firefox | No | different extension format |
-
-You still need **Developer mode** because this repo is the unpacked source, not a Chrome Web Store listing.
-
-## Install
-
-1. Click **Code**, then **Download ZIP** on this GitHub page (or clone the repo).
-2. Extract the ZIP. You should see `manifest.json` in the folder you extracted. Do not leave the extension inside a second nested folder.
-3. Open your browser's extensions page:
-
-   - **Chrome:** paste this in the address bar and press Enter: [chrome://extensions](chrome://extensions)
-   - **Brave:** paste this in the address bar and press Enter: [brave://extensions](brave://extensions)
-   - **Edge:** paste this in the address bar and press Enter: [edge://extensions](edge://extensions)
-
-4. Turn **Developer mode** on (top right).
-5. Click **Load unpacked**.
-6. Select the extracted AuraRead folder (the one that contains `manifest.json`).
-
-The microphone icon appears in the toolbar. Pin it if you do not see it.
-
-## How to use
-
-1. Open any page.
-2. Click the AuraRead icon.
-3. Pick a voice. On Windows you will usually see Microsoft David, Microsoft Zira, and other local voices. Names that say they are local work without internet.
-4. Move **Speed** and **Pitch**, then leave the popup. Those values are saved.
-5. Select text on the page, then either:
-   - right-click and choose **Read with AuraRead**, or
-   - click **Read Selection** in the popup.
-6. Or click **Read Whole Page** to pull the main article text and start reading it.
-7. Click **Open Reader Tab** when you want a clean full-page view. The reader opens in a **new browser tab**. It does not replace the page you were on. Click a paragraph there to jump to that line.
-8. **Play / Pause** and **Stop** are in the popup and in the reader tab.
-
-Keyboard shortcuts (you can change them in `chrome://extensions/shortcuts` or the Brave equivalent):
+## Keyboard shortcuts
 
 | Shortcut | Action |
 |---|---|
-| `Alt` + `P` | Play or pause |
-| `Alt` + `O` | Stop |
+| `Alt` + `P` | Play/pause current speech. If nothing is playing, read the currently selected text. |
+| `Alt` + `S` | Stop speech. |
 
-### Dev Read
+If a shortcut conflicts with your browser or desktop environment, open your browser's extension-shortcuts page and assign another key combination.
 
-Turn **Dev Read** on when the page is code, Markdown, or full of symbols.
+- Chrome: `chrome://extensions/shortcuts`
+- Brave: `brave://extensions/shortcuts`
+- Edge: `edge://extensions/shortcuts`
 
-- Off: a checkmark is spoken as "checkmark" and a cross as "cross". Common names such as `id` and file endings are still cleaned up a bit.
-- On: operators and code words are spoken more literally (`!=` as "not equal", `=>` as "arrow function", `kubectl` as "cube control", and similar).
+## Supported browsers and platforms
 
-The reader tab shows the spoken wording, so what you see matches what you hear.
+AuraRead is built for Chromium-based browsers that support Manifest V3 and the `chrome.tts` API.
 
-## What is in the folder
+| Browser | Windows | Linux | macOS |
+|---|---:|---:|---:|
+| Google Chrome | Supported | Supported* | Supported |
+| Brave | Supported | Supported* | Supported |
+| Microsoft Edge | Supported | Supported* | Supported |
+| Firefox | Not supported | Not supported | Not supported |
 
-| File | Role |
+*Linux speech support depends on the voices exposed by the installed browser. AuraRead does not install Linux packages or system voices.
+
+## Install
+
+1. Click **[Download AuraRead (ZIP)](https://github.com/its-me-kyro/AuraRead/archive/refs/heads/main.zip)**. Your browser should start downloading the ZIP archive.
+2. Extract the downloaded ZIP.
+3. If you extracted it into a folder also named `AuraRead-main`, the structure may look like this:
+
+   ```text
+   AuraRead-main/          ← outer folder
+   └── AuraRead-main/      ← inner extension folder
+       ├── manifest.json
+       ├── background.js
+       ├── popup.html
+       └── ...
+   ```
+
+   Open the outer `AuraRead-main` folder, then select the inner `AuraRead-main` folder that directly contains `manifest.json`.
+
+   If your extraction program created only one `AuraRead-main` folder, select that folder instead. The correct folder always contains `manifest.json` directly inside it.
+
+4. Open your browser's extensions page:
+   - **Chrome:** [chrome://extensions](https://chrome://extensions)
+   - **Brave:** [brave://extensions](https://brave://extensions)
+   - **Edge:** [edge://extensions](https://edge://extensions)
+5. Turn on **Developer mode**.
+6. Click **Load unpacked**.
+7. Select the extension folder containing `manifest.json`, then click **Select Folder** or **Open**. Do not select or upload the ZIP file itself.
+8. Pin AuraRead to your browser toolbar if its icon is not visible.
+
+## How to use
+
+### Read selected text
+
+1. Select text on a webpage.
+2. Right-click and choose **Read with AuraRead**, or open the AuraRead popup and click **Read selection**.
+3. Use the popup to pause, resume, or stop playback.
+
+### Read a whole page
+
+1. Open the webpage.
+2. Open AuraRead.
+3. Click **Whole page**.
+
+AuraRead looks for common article and main-content containers first, then falls back to the page body. Browser-protected pages and extension-store pages cannot be read.
+
+### Use the reader tab
+
+1. Open AuraRead.
+2. Click **Reader tab**.
+3. Use the reader controls to play, pause, resume, or stop.
+4. Click a paragraph to jump to that section. The current sentence is highlighted while reading.
+
+### Developer reading
+
+Enable **Developer reading** in the popup when listening to code, technical documentation, or text containing programming symbols. AuraRead expands selected common operators and abbreviations into spoken phrases.
+
+## Troubleshooting
+
+| Problem | What to try |
 |---|---|
-| `manifest.json` | Extension manifest (Manifest V3) |
-| `background.js` | Voices, reading, pronunciations |
-| `popup.html` / `popup.js` | Toolbar popup |
-| `reader.html` / `reader.js` | Reader tab |
-| `icons/` | Toolbar and store icons |
+| Right-click **Read with AuraRead** does not start speech | Update to v0.8.1, check that the browser has speech voices, and try another voice in the popup. |
+| No voices appear | Check your browser and operating-system speech settings, then restart the browser. |
+| A voice is missing | Voice lists vary by browser, operating system, and installed speech components. |
+| `Alt` + `P` or `Alt` + `S` does not work | Check the extension-shortcuts page for conflicts or assign a different shortcut. |
+| The toolbar icon is not visible | Open the browser's Extensions menu and pin AuraRead. |
+| A page cannot be read | Some protected pages, browser-internal pages, and extension-store pages block extension access. |
 
-## Issues and pull requests
+## Project structure
 
-This project is early. Things break. That is expected.
+| File | Purpose |
+|---|---|
+| `manifest.json` | Manifest V3 metadata, permissions, and keyboard shortcuts |
+| `background.js` | Context menu, commands, speech playback, text preparation, and reader coordination |
+| `popup.html` / `popup.js` | Popup interface, voice selection, and speech settings |
+| `reader.html` / `reader.js` | Reader tab, sentence highlighting, and click-to-seek controls |
+| `icons/` | Extension icons |
+| `assets/auraread-banner.svg` | Project banner |
 
-I am actively fixing bugs. If something is wrong, please do not sit on it.
+## Development
 
-- If you **saw a bug**, [open an issue](../../issues/new). Say what you clicked, which browser (Chrome, Brave, or Edge), and what you expected.
-- If you **want to fix a bug**, fork this repo, make the change, and open a pull request. I will review it and merge it when it is solid.
-- If you **found an issue and already know the fix**, skip the long write-up if you want: fork, fix it, and open a pull request. A short note in the PR is enough. I will merge good fixes.
-- Ideas for voices, reader layout, or Windows-only quirks are welcome the same way: issue or pull request.
+AuraRead is a lightweight, vanilla JavaScript extension. No build step is required.
 
-Please keep pull requests small and say how you tested them (Load unpacked on Windows, which browser).
+1. Clone or download this repository.
+2. Load the repository folder containing `manifest.json` as an unpacked extension.
+3. After changing extension files, reload AuraRead from the browser's extensions page.
+
+## Contributing
+
+Issues and pull requests are welcome. When reporting a problem, include your browser name and version, operating system, available speech voices, and clear reproduction steps.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). You can use, change, and share this code. Keep the copyright notice.
+MIT. See [LICENSE](LICENSE).
